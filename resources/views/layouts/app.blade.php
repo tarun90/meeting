@@ -107,7 +107,7 @@
   @endunless
 
   <!-- JS -->
-  <script src="{{ asset('js/afdb.js') }}"></script>
+  <script src="{{ asset('js/afdb.js') }}?v={{ @filemtime(public_path('js/afdb.js')) }}"></script>
   @stack('scripts')
 </body>
 </html>

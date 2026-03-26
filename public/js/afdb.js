@@ -34,11 +34,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
 
+  // ── BAR CHART ANIMATION ──
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.chart-bar-fill').forEach(bar => {
+          const target = bar.dataset.width || bar.style.width;
+          bar.style.width = '0';
+          setTimeout(() => { bar.style.width = target; }, 100);
+        });
+        barObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.chart-bar-wrap').forEach(el => barObserver.observe(el));
+
 });
 
 /* ── Q&A KNOWLEDGE CHALLENGE ── */
 window.AfdbQA = (function () {
-
   let currentQ = 0;
   let selectedOption = -1;
   let answered = false;
@@ -73,7 +87,6 @@ window.AfdbQA = (function () {
     }
   ];
 
-  /* ── RENDER ── */
   function render() {
     const container = document.getElementById('qa-container');
     if (!container) return;
@@ -81,62 +94,92 @@ window.AfdbQA = (function () {
     if (currentQ >= mcqData.length) {
       container.innerHTML = `
         <div class="thankyou-box">
-          <h2>Challenge Complete!</h2>
-          <p>Thank you for participating.</p>
-          <button onclick="AfdbQA.restart()">Restart</button>
+          <div class="thankyou-icon">🏆</div>
+          <div class="thankyou-title">Challenge Complete!</div>
+          <p class="thankyou-text">Thank you for participating in the AFDB 2026 Knowledge Challenge.<br>Your responses have been recorded successfully.</p>
+          <button class="btn-primary mt-2" onclick="AfdbQA.restart()">Restart Challenge</button>
         </div>`;
       return;
     }
 
     const q = mcqData[currentQ];
+    const letters = ['A', 'B', 'C', 'D'];
+    const pct = Math.round((currentQ / mcqData.length) * 100);
 
     container.innerHTML = `
-      <h3>Question ${currentQ + 1}</h3>
-      <p>${q.q}</p>
-      <div>
-        ${q.options.map((o, i) => `
-          <button onclick="AfdbQA.select(${i})" id="opt-${i}">
-            ${o}
-          </button>
-        `).join('')}
+      <div class="qa-progress">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:13px;color:var(--text-muted)">Question ${currentQ + 1} of ${mcqData.length}</span>
+          <span style="font-size:13px;color:var(--gold)">${pct}% complete</span>
+        </div>
+        <div class="qa-progress-bar"><div class="qa-progress-fill" style="width:${pct}%"></div></div>
       </div>
-      <br>
-      <button id="submitBtn" onclick="AfdbQA.submit()" disabled>
-        ${currentQ < mcqData.length - 1 ? 'Next' : 'Finish'}
-      </button>
-    `;
+      <div class="qa-question">${q.q}</div>
+      <div class="qa-options" id="qa-options">
+        ${q.options.map((o, i) => `
+          <button class="qa-option" onclick="AfdbQA.select(${i})" id="opt-${i}">
+            <div class="option-letter">${letters[i]}</div>
+            ${o}
+          </button>`).join('')}
+      </div>
+      <div style="display:flex;gap:1rem;align-items:center">
+        <button class="qa-btn" id="qa-submit-btn" onclick="AfdbQA.submit()" disabled>
+          ${currentQ < mcqData.length - 1 ? 'Submit & Next →' : 'Submit Final Answer'}
+        </button>
+        <span id="qa-hint" style="font-size:13px;color:var(--text-muted)">Select an option to continue</span>
+      </div>`;
 
-    selectedOption = -1;
     answered = false;
+    selectedOption = -1;
   }
 
-  /* ── LOAD PARTICIPANT ── */
   function loadParticipant() {
     if (participant) return participant;
 
-    const raw = localStorage.getItem(profileStorageKey);
-    if (!raw) return null;
-
     try {
+      const raw = localStorage.getItem(profileStorageKey);
+      if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed?.name && parsed?.email) {
-        participant = parsed;
+      if (parsed && parsed.name && parsed.email) {
+        participant = {
+          name: String(parsed.name).trim(),
+          email: String(parsed.email).trim(),
+          organisation: String(parsed.organisation || '').trim()
+        };
         return participant;
       }
-    } catch (e) {
-      localStorage.removeItem(profileStorageKey);
+    } catch (_) {
+      // Ignore invalid localStorage content and continue without profile.
     }
 
     return null;
   }
 
-  /* ── SAVE PARTICIPANT ── */
   function saveParticipant(name, email, organisation) {
     participant = { name, email, organisation };
-    localStorage.setItem(profileStorageKey, JSON.stringify(participant));
+    try {
+      localStorage.setItem(profileStorageKey, JSON.stringify(participant));
+    } catch (_) {
+      // Continue even if storage is blocked.
+    }
   }
 
-  /* ── API CALL ── */
+  function clearParticipant() {
+    participant = null;
+    try {
+      localStorage.removeItem(profileStorageKey);
+    } catch (_) {
+      // Ignore storage removal errors.
+    }
+
+    const nameInput = document.getElementById('form-name');
+    const emailInput = document.getElementById('form-email');
+    const orgInput = document.getElementById('form-org');
+    if (nameInput) nameInput.value = '';
+    if (emailInput) emailInput.value = '';
+    if (orgInput) orgInput.value = '';
+  }
+
   function postAnswer(profile) {
     fetch('/qa/submit', {
       method: 'POST',
@@ -152,79 +195,78 @@ window.AfdbQA = (function () {
         selected_option: selectedOption,
         correct: selectedOption === mcqData[currentQ].answer
       })
-    }).catch(() => {});
+    }).catch(() => {/* silently fail for demo */});
   }
 
-  /* ── SELECT OPTION ── */
-  function select(i) {
-    if (answered) return;
-
-    selectedOption = i;
-
-    document.querySelectorAll('button[id^="opt-"]').forEach((btn, idx) => {
-      btn.style.background = idx === i ? '#ddd' : '';
-    });
-
-    document.getElementById('submitBtn').disabled = false;
-  }
-
-  /* ── SUBMIT ── */
-  function submit() {
-    if (selectedOption === -1) return;
-
-    const savedProfile = loadParticipant();
-
-    // 👉 FIRST QUESTION ONLY → ASK FORM
-    if (!savedProfile && currentQ === 0) {
-      document.getElementById('form-overlay').style.display = 'block';
-      return;
-    }
-
-    // 👉 AFTER FIRST → AUTO SUBMIT
-    postAnswer(savedProfile);
-    next();
-  }
-
-  /* ── NEXT ── */
-  function next() {
+  function proceedToNextQuestion() {
+    closeForm();
     currentQ++;
+    if (currentQ >= mcqData.length) {
+      clearParticipant();
+    }
     render();
   }
 
-  /* ── FORM SUBMIT ── */
-  function submitForm() {
-    const name = document.getElementById('form-name').value.trim();
-    const email = document.getElementById('form-email').value.trim();
-    const org = document.getElementById('form-org').value.trim();
+  function select(i) {
+    if (answered) return;
+    selectedOption = i;
+    document.querySelectorAll('.qa-option').forEach((el, idx) => {
+      el.classList.toggle('selected', idx === i);
+    });
+    const btn = document.getElementById('qa-submit-btn');
+    if (btn) btn.disabled = false;
+    const hint = document.getElementById('qa-hint');
+    if (hint) hint.style.display = 'none';
+  }
 
-    if (!name || !email) {
-      alert('Enter name & email');
+  function submit() {
+    if (selectedOption === -1) return;
+    const q = mcqData[currentQ];
+    answered = true;
+
+    document.querySelectorAll('.qa-option').forEach((el, i) => {
+      el.onclick = null;
+      if (i === q.answer) el.classList.add('correct');
+      else if (i === selectedOption && selectedOption !== q.answer) el.classList.add('wrong');
+    });
+
+    const savedProfile = loadParticipant();
+    if (savedProfile) {
+      postAnswer(savedProfile);
+      proceedToNextQuestion();
       return;
     }
 
-    saveParticipant(name, email, org);
-    document.getElementById('form-overlay').style.display = 'none';
+    // Show register form modal only when participant details are not yet known.
+    document.getElementById('form-overlay').classList.add('show');
+  }
 
+  function submitForm() {
+    const name  = document.getElementById('form-name').value.trim();
+    const email = document.getElementById('form-email').value.trim();
+    if (!name || !email) { alert('Please fill in your name and email.'); return; }
+
+    const org = document.getElementById('form-org') ? document.getElementById('form-org').value.trim() : '';
+    saveParticipant(name, email, org);
     postAnswer(participant);
-    next();
+    proceedToNextQuestion();
+  }
+
+  function closeForm() {
+    document.getElementById('form-overlay').classList.remove('show');
   }
 
   function restart() {
     currentQ = 0;
+    selectedOption = -1;
+    answered = false;
     render();
   }
 
-  return {
-    render,
-    select,
-    submit,
-    submitForm,
-    restart
-  };
-
+  return { render, select, submit, submitForm, closeForm, restart };
 })();
 
-/* ── INIT ── */
+// Auto-init Q&A if on that page
 if (document.getElementById('qa-container')) {
   AfdbQA.render();
 }

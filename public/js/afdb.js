@@ -209,6 +209,15 @@ window.AfdbQA = (function () {
     next();
   }
 
+  function closeForm() {
+    const overlay = document.getElementById('form-overlay');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function cancelForm() {
+    closeForm();
+  }
+
   function restart() {
     currentQ = 0;
     render();
@@ -219,6 +228,8 @@ window.AfdbQA = (function () {
     select,
     submit,
     submitForm,
+    closeForm,
+    cancelForm,
     restart
   };
 

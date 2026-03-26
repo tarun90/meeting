@@ -4,109 +4,100 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>@yield('title', 'AFDB Annual Meeting 2026')</title>
+  <title>@yield('title', '2026 Annual Meetings | African Development Bank')</title>
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  <!-- Main CSS -->
   <link rel="stylesheet" href="{{ asset('css/afdb.css') }}">
-
   @stack('styles')
 </head>
 <body>
-
-  <!-- ── TOP NAV ── -->
-  <nav class="topnav">
-    <a href="{{ route('home') }}" class="nav-logo">
-      <div class="nav-logo-icon">AB</div>
-      <div>
-        <div class="nav-logo-text">AfDB Annual Meeting</div>
-        <div class="nav-logo-sub">Abidjan, Côte d'Ivoire · May 2026</div>
+  <div class="am-shell">
+    <header id="annualmeetings-header">
+      <div class="am-topbar">
+        <div class="am-container am-topbar-inner">
+          <div class="am-topbar-text">2026 Annual Meetings</div>
+          <div class="am-topbar-lang">EN</div>
+        </div>
       </div>
-    </a>
 
-    <button class="nav-mobile-toggle" id="nav-mobile-toggle" aria-label="Toggle menu">☰</button>
+      <div class="am-navbar-wrap">
+        <div class="am-container am-navbar">
+          <a href="{{ route('home') }}" class="am-logo" aria-label="African Development Bank">
+            <img src="https://am.afdb.org/sites/default/files/afdb_logo.png" alt="African Development Bank Group logo">
+          </a>
 
-    <div class="nav-links" id="nav-links-wrap">
-      <a href="{{ route('home') }}"     class="nav-link {{ request()->routeIs('home')     ? 'active' : '' }}">Home</a>
-      <a href="{{ route('sessions') }}" class="nav-link {{ request()->routeIs('sessions') ? 'active' : '' }}">Sessions</a>
-      <a href="{{ route('speakers') }}" class="nav-link {{ request()->routeIs('speakers') ? 'active' : '' }}">Speakers</a>
-      <a href="{{ route('map') }}"      class="nav-link {{ request()->routeIs('map')      ? 'active' : '' }}">Africa Map</a>
-      <a href="{{ route('qa') }}"       class="nav-link {{ request()->routeIs('qa')       ? 'active' : '' }}">Q&amp;A</a>
-      @auth
-        @if(auth()->user()->is_admin)
-          <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}">Admin</a>
-        @endif
-        <a href="{{ route('logout') }}" class="nav-cta"
-           onclick="event.preventDefault();document.getElementById('logout-form').submit()">Logout</a>
-        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none">@csrf</form>
-      @else
-        <a href="{{ route('login') }}" class="nav-cta">Register / Login</a>
-      @endauth
-    </div>
-  </nav>
+          <button class="nav-mobile-toggle" id="nav-mobile-toggle" aria-label="Toggle menu">☰</button>
 
-  <!-- ── MAIN CONTENT ── -->
-  <main class="page-wrap">
-    @if(session('success'))
-      <div style="padding: 0 6%; padding-top: 1.5rem;">
-        <div class="flash flash-success">{{ session('success') }}</div>
+          <nav class="nav-links" id="nav-links-wrap" aria-label="Main Navigation">
+            <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
+            <a href="{{ route('sessions') }}" class="nav-link {{ request()->routeIs('sessions') ? 'active' : '' }}">Programme</a>
+            <a href="{{ route('speakers') }}" class="nav-link {{ request()->routeIs('speakers') ? 'active' : '' }}">Speakers</a>
+            <a href="{{ route('map') }}" class="nav-link {{ request()->routeIs('map') ? 'active' : '' }}">Your stay</a>
+            <a href="{{ route('qa') }}" class="nav-link {{ request()->routeIs('qa') ? 'active' : '' }}">Knowledge events</a>
+            @auth
+              @if(auth()->user()->is_admin)
+                <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}">Admin</a>
+              @endif
+              <a href="{{ route('logout') }}" class="nav-link nav-logout" onclick="event.preventDefault();document.getElementById('logout-form').submit()">Logout</a>
+              <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none">@csrf</form>
+            @else
+              <a href="{{ route('login') }}" class="nav-cta">Login</a>
+            @endauth
+          </nav>
+        </div>
       </div>
-    @endif
-    @if(session('error'))
-      <div style="padding: 0 6%; padding-top: 1.5rem;">
-        <div class="flash flash-error">{{ session('error') }}</div>
-      </div>
-    @endif
+    </header>
 
-    @yield('content')
-  </main>
+    <main class="page-wrap">
+      @if(session('success'))
+        <div class="am-container am-flash-wrap">
+          <div class="flash flash-success">{{ session('success') }}</div>
+        </div>
+      @endif
+      @if(session('error'))
+        <div class="am-container am-flash-wrap">
+          <div class="flash flash-error">{{ session('error') }}</div>
+        </div>
+      @endif
 
-  <!-- ── FOOTER ── -->
-  @unless(request()->routeIs('admin.*'))
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-brand-name">AfDB Annual Meeting 2026</div>
-        <div class="footer-brand-desc">The premier forum for Africa's development community, bringing together leaders, investors, and innovators from around the world.</div>
-      </div>
-      <div>
-        <div class="footer-col-title">Quick Links</div>
-        <ul class="footer-links">
-          <li><a href="{{ route('sessions') }}">Sessions</a></li>
-          <li><a href="{{ route('speakers') }}">Speakers</a></li>
-          <li><a href="{{ route('map') }}">Africa Map</a></li>
-          <li><a href="{{ route('qa') }}">Q&amp;A Challenge</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">Event Info</div>
-        <ul class="footer-links">
-          <li>Venue &amp; Travel</li>
-          <li>Accommodation</li>
-          <li>Media Center</li>
-          <li>FAQs</li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">Contact</div>
-        <ul class="footer-links">
-          <li>meetings@afdb.org</li>
-          <li>+225 20 26 39 00</li>
-          <li>Abidjan HQ</li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="footer-copy">© 2026 African Development Bank Group. All rights reserved.</div>
-      <div class="footer-copy">Built with Laravel 11 · MySQL · AWS</div>
-    </div>
-  </footer>
-  @endunless
+      @yield('content')
+    </main>
 
-  <!-- JS -->
+    @unless(request()->routeIs('admin.*'))
+      <footer class="am-footer">
+        <div class="am-container am-footer-grid">
+          <div class="am-footer-brand">
+            <img src="https://am.afdb.org/sites/default/files/afdb_logo.png" alt="African Development Bank Group logo">
+            <p>Mobilising Africa's Development Financing at Scale in a Multi-Polar World.</p>
+          </div>
+          <div>
+            <h4>AFDB Group</h4>
+            <ul>
+              <li><a href="https://mapafrica.afdb.org/" target="_blank" rel="noopener noreferrer">MapAfrica</a></li>
+              <li><a href="https://www.afdb.org/" target="_blank" rel="noopener noreferrer">African Development Bank</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="{{ route('home') }}">Home</a></li>
+              <li><a href="{{ route('sessions') }}">Programme</a></li>
+              <li><a href="{{ route('speakers') }}">Speakers</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Spotlight</h4>
+            <ul>
+              <li><a href="{{ route('qa') }}">Knowledge events</a></li>
+              <li><a href="{{ route('map') }}">Your stay</a></li>
+              <li><a href="https://am.afdb.org/en/press_releases" target="_blank" rel="noopener noreferrer">Press Releases</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="am-container am-footer-bottom">© 2026- African Development Bank Group</div>
+      </footer>
+    @endunless
+  </div>
+
   <script src="{{ asset('js/afdb.js') }}"></script>
   @stack('scripts')
 </body>

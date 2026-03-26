@@ -16,10 +16,10 @@
   </div>
 </section>
 
-<!-- ── Register Answer Modal ── -->
+<!-- ── Submit Answer Modal ── -->
 <div class="form-overlay" id="form-overlay">
   <div class="form-card">
-    <div class="form-title">Register Your Answer</div>
+    <div class="form-title">Submit Your Answer</div>
     <div class="form-sub">Enter your details to submit your response and be counted.</div>
     <div class="form-field">
       <label class="form-label">Full Name *</label>
@@ -35,7 +35,7 @@
     </div>
     <div style="display:flex; gap:1rem; margin-top:1.5rem;">
       <button class="btn-primary" style="flex:1" onclick="AfdbQA.submitForm()">Submit Response</button>
-      <button class="btn-outline" style="flex:0 0 auto; padding:14px 20px;" onclick="AfdbQA.closeForm()">Cancel</button>
+      <button class="btn-outline" style="flex:0 0 auto; padding:10px 16px;" onclick="AfdbQA.cancelForm()">Cancel</button>
     </div>
   </div>
 </div>

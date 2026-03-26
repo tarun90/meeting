@@ -3,11 +3,12 @@
 
 @section('content')
 
-<section class="section section-dark">
+<section class="section section-light">
+  <div class="am-container">
   <div class="section-label">Programme</div>
   <h2 class="section-title">Sessions Schedule</h2>
   <p class="section-desc" style="margin-bottom: 2.5rem;">
-    Browse all sessions by day. Click any session to register your interest.
+    Browse all sessions by day and view complete details.
   </p>
 
   <!-- Day Tabs -->
@@ -39,16 +40,13 @@
           <span>👥 {{ $session->registrations_count ?? $session->responses }} registered</span>
         </div>
       </div>
-      <form method="POST" action="{{ route('sessions.register') }}">
-        @csrf
-        <input type="hidden" name="session_id" value="{{ $session->id }}">
-        <button type="submit" class="session-register">Register →</button>
-      </form>
+      <span class="session-action">Included in programme</span>
     </div>
     @empty
       <p style="color: var(--text-muted); padding: 2rem 0;">No sessions found for this day.</p>
     @endforelse
   </div>
+</div>
 </section>
 
 @endsection
